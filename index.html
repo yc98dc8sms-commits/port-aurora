@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Порт-Аврора</title>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- Игровой интерфейс -->
+    <div id="hud" class="hidden">
+      <div id="minimapWrap">
+        <canvas id="minimap" width="380" height="380"></canvas>
+        <div id="clock">ПОРТ-АВРОРА</div>
+      </div>
+
+      <div id="topRight">
+        <div id="money">$0</div>
+        <div id="district">Порт-Аврора</div>
+      </div>
+
+      <div id="objective">
+        <div id="objTitle"></div>
+        <div id="objText"></div>
+      </div>
+
+      <div id="bars">
+        <div class="bar-row">
+          <span class="bar-label">Здоровье</span>
+          <div class="bar"><div id="healthFill"></div></div>
+        </div>
+        <div class="bar-row hidden" id="carRow">
+          <span class="bar-label" id="carName">Машина</span>
+          <div class="bar"><div id="carFill"></div></div>
+        </div>
+      </div>
+
+      <div id="speedo" class="hidden">
+        <div><span id="speedNum">0</span><span class="unit">км/ч</span></div>
+        <div id="speedCar"></div>
+      </div>
+
+      <div id="hint"></div>
+      <div id="subtitle" class="hidden"><span id="subWho"></span><span id="subText"></span></div>
+      <div id="banner" class="hidden">
+        <div id="bannerTitle"></div>
+        <div id="bannerText"></div>
+      </div>
+    </div>
+
+    <!-- Кат-сцены -->
+    <div id="cutscene" class="hidden">
+      <div class="cs-bar top"></div>
+      <div class="cs-bar bottom"></div>
+      <div id="csText">
+        <div id="csWho"></div>
+        <div id="csLine"></div>
+      </div>
+      <div id="csHint">Пробел — далее · Esc — пропустить</div>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="menu" class="screen">
+      <div class="menu-inner">
+        <div class="kicker">ОТКРЫТЫЙ МИР · КРИМИНАЛЬНАЯ ДРАМА</div>
+        <h1>ПОРТ-<span>АВРОРА</span></h1>
+        <p class="tagline">
+          Алекс Ренн вернулся в город, который ничего не забывает.<br />
+          Шесть заданий, один долг, целый город за спиной.
+        </p>
+        <div class="buttons">
+          <button id="btnNew" class="btn primary">Новая игра</button>
+          <button id="btnFree" class="btn">Свободный режим</button>
+        </div>
+        <div class="controls-grid">
+          <div><kbd>W A S D</kbd> движение / руль</div>
+          <div><kbd>Мышь</kbd> камера (клик по окну — захват)</div>
+          <div><kbd>Shift</kbd> бег</div>
+          <div><kbd>F</kbd> сесть в машину / выйти</div>
+          <div><kbd>Пробел</kbd> прыжок / ручник</div>
+          <div><kbd>H</kbd> гудок</div>
+          <div><kbd>R</kbd> вернуть машину на дорогу</div>
+          <div><kbd>Esc</kbd> пауза</div>
+        </div>
+        <div class="note">3D-игра для ПК в браузере. Все герои, машины и события вымышлены.</div>
+      </div>
+    </div>
+
+    <!-- Пауза -->
+    <div id="pause" class="screen hidden">
+      <div class="menu-inner small">
+        <div class="kicker">ПАУЗА</div>
+        <h2>Порт-Аврора</h2>
+        <div class="buttons column">
+          <button id="btnResume" class="btn primary">Продолжить</button>
+          <button id="btnRestart" class="btn">Начать заново</button>
+          <button id="btnToMenu" class="btn">В главное меню</button>
+        </div>
+        <div class="controls-grid">
+          <div><kbd>W A S D</kbd> движение / руль</div>
+          <div><kbd>Мышь</kbd> камера</div>
+          <div><kbd>F</kbd> сесть в машину / выйти</div>
+          <div><kbd>Пробел</kbd> прыжок / ручник</div>
+          <div><kbd>Shift</kbd> бег</div>
+          <div><kbd>H</kbd> гудок · <kbd>R</kbd> на дорогу</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Финал -->
+    <div id="end" class="screen hidden">
+      <div class="menu-inner small">
+        <div class="kicker">СЮЖЕТ ПРОЙДЕН</div>
+        <h2>Гараж остался у Реннов</h2>
+        <p class="tagline">Долг закрыт. Город всё ещё твой — катайся, где хочешь.</p>
+        <div class="buttons column">
+          <button id="btnEndFree" class="btn primary">Свободный режим</button>
+          <button id="btnEndMenu" class="btn">В главное меню</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fade"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
