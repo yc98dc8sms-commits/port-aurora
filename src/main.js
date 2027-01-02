@@ -22,17 +22,21 @@ class Game {
   constructor() {
     this.container = document.getElementById('app');
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.1;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 800);
+    this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1400);
+
+    // Карта окружения: мягкие отражения на машинах, стёклах и металле
+    this.scene.environment = this.makeEnvironment();
+    this.scene.environmentIntensity = 0.5;
 
     this.world = createCity(this.scene);
     this.ui = new UI();
@@ -72,6 +76,35 @@ class Game {
     requestAnimationFrame(this.frame);
   }
 
+  makeEnvironment() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#2a66b8');
+    grad.addColorStop(0.42, '#8dc0ef');
+    grad.addColorStop(0.5, '#e9f3fb');
+    grad.addColorStop(0.54, '#6e737a');
+    grad.addColorStop(1, '#2e3238');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 256);
+    // Солнце
+    const sg = g.createRadialGradient(360, 70, 2, 360, 70, 42);
+    sg.addColorStop(0, 'rgba(255,244,214,1)');
+    sg.addColorStop(1, 'rgba(255,244,214,0)');
+    g.fillStyle = sg;
+    g.fillRect(300, 10, 120, 120);
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    pmrem.dispose();
+    tex.dispose();
+    return env;
+  }
+
   // ---------- Ввод ----------
   bindInput() {
     window.addEventListener('keydown', (e) => {
@@ -107,11 +140,11 @@ class Game {
 
   bindUi() {
     const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+    on('btnResume', () => this.resume());
     on('btnNew', () => this.startStory());
     on('btnFree', () => this.startFreeRoam());
-    on('btnResume', () => this.resume());
     on('btnRestart', () => window.location.reload());
-    on('btnToMenu', () => window.location.reload());
+    on('btnMenu', () => this.pause());
     on('btnEndFree', () => this.endToFree());
     on('btnEndMenu', () => window.location.reload());
   }
@@ -439,9 +472,8 @@ class Game {
   }
 
   // ---------- Сценарии игры ----------
-  startStory() {
+  startStory(skipIntro = false) {
     this.audio.init();
-    this.ui.showMenu(false);
     this.ui.showEnd(false);
     this.ui.showPause(false);
     this.ui.hideBanner();
@@ -449,12 +481,16 @@ class Game {
     this.player.health = 100;
     this.money = 150;
     this.ui.setMoney(this.money);
-    this.mm.startStory();
+    this.player.group.visible = true;
+    this.state = 'play';
+    this.ui.showHud(true);
+    this.lastTime = performance.now();
+    this.mm.startStory(skipIntro);
+    this.lockPointer();
   }
 
   startFreeRoam() {
     this.audio.init();
-    this.ui.showMenu(false);
     this.ui.showEnd(false);
     this.ui.showPause(false);
     this.ui.hideBanner();
@@ -542,6 +578,7 @@ class Game {
     if (this.state === 'menu') this.updateMenu(dt);
     else if (this.state === 'play') this.updatePlay(dt);
     else if (this.state === 'cutscene') this.updateCutscene(dt);
+    this.world.sky.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -787,3 +824,5 @@ class Game {
 
 const game = new Game();
 window.__PA = game;
+// Игра стартует сразу после загрузки страницы: задание 1 без вступительного ролика.
+game.startStory(true);
