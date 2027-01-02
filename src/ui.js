@@ -29,7 +29,6 @@ export class UI {
     this.cut = $('cutscene');
     this.csWho = $('csWho');
     this.csLine = $('csLine');
-    this.menu = $('menu');
     this.pauseScreen = $('pause');
     this.end = $('end');
     this.fade = $('fade');
@@ -45,10 +44,6 @@ export class UI {
 
   showHud(on) {
     this.toggle(this.hud, on);
-  }
-
-  showMenu(on) {
-    this.toggle(this.menu, on);
   }
 
   showPause(on) {
