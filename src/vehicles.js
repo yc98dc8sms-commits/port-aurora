@@ -33,12 +33,12 @@ export function randomCarType() {
 const matCache = new Map();
 function cmat(color, opts = {}) {
   const key = color + JSON.stringify(opts);
-  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.35, ...opts }));
+  if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.26, metalness: 0.55, envMapIntensity: 1.15, ...opts }));
   return matCache.get(key);
 }
-const GLASS = new THREE.MeshStandardMaterial({ color: '#16202d', roughness: 0.15, metalness: 0.65 });
-const TIRE = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: 0.9 });
-const HUB = new THREE.MeshStandardMaterial({ color: '#b9bec7', roughness: 0.35, metalness: 0.8 });
+const GLASS = new THREE.MeshStandardMaterial({ color: '#1f2e40', roughness: 0.05, metalness: 0.92, envMapIntensity: 1.7 });
+const TIRE = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: 0.92 });
+const HUB = new THREE.MeshStandardMaterial({ color: '#c3c9d3', roughness: 0.22, metalness: 0.9, envMapIntensity: 1.3 });
 const TRIM = new THREE.MeshStandardMaterial({ color: '#22262c', roughness: 0.7, metalness: 0.2 });
 const HEADLIGHT = new THREE.MeshStandardMaterial({ color: '#fff4cc', emissive: '#ffe9a8', emissiveIntensity: 1.5 });
 const TAILLIGHT = new THREE.MeshStandardMaterial({ color: '#ff3b30', emissive: '#ff2418', emissiveIntensity: 1.4 });
@@ -95,8 +95,8 @@ export function createCarMesh(type, color) {
 
   // Колёса: внешняя группа — поворот, внутренняя — вращение
   const wheels = [];
-  const tireGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 12);
-  const hubGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.32, 8);
+  const tireGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.3, 18);
+  const hubGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.32, 14);
   const order = [
     [-1, -1],
     [-1, 1],
