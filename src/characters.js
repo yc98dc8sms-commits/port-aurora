@@ -4,7 +4,7 @@ import { clamp, damp, dampAngle } from './util.js';
 
 const matCache = new Map();
 function cmat(color) {
-  if (!matCache.has(color)) matCache.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0.05 }));
+  if (!matCache.has(color)) matCache.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.05 }));
   return matCache.get(color);
 }
 const geoCache = new Map();
@@ -13,77 +13,115 @@ function gbox(w, h, d) {
   if (!geoCache.has(key)) geoCache.set(key, new THREE.BoxGeometry(w, h, d));
   return geoCache.get(key);
 }
+const capCache = new Map();
+function gcap(r, len) {
+  const key = `${r}_${len}`;
+  if (!capCache.has(key)) capCache.set(key, new THREE.CapsuleGeometry(r, len, 4, 10));
+  return capCache.get(key);
+}
+const sphGeo = new THREE.SphereGeometry(1, 18, 14);
 
-// Простой низкополигональный человек (смотрит в +Z)
+// Человек с округлыми формами (смотрит в +Z)
 export function createHuman(opts = {}) {
   const { skin = '#e0b08a', jacket = '#6b3a2a', pants = '#2c3440', shoes = '#16181c', hair = '#1d1712', stripe = null } = opts;
   const g = new THREE.Group();
+  const skinMat = cmat(skin);
+  const jacketMat = cmat(jacket);
+  const pantsMat = cmat(pants);
 
   const mkLeg = (x) => {
     const grp = new THREE.Group();
     grp.position.set(x, 0.92, 0);
-    const leg = new THREE.Mesh(gbox(0.19, 0.82, 0.21), cmat(pants));
-    leg.position.y = -0.41;
+    const leg = new THREE.Mesh(gcap(0.095, 0.56), pantsMat);
+    leg.position.y = -0.42;
     leg.castShadow = true;
     grp.add(leg);
-    const shoe = new THREE.Mesh(gbox(0.21, 0.12, 0.3), cmat(shoes));
-    shoe.position.set(0, -0.84, 0.04);
+    const shoe = new THREE.Mesh(gbox(0.2, 0.11, 0.32), cmat(shoes));
+    shoe.position.set(0, -0.855, 0.045);
     grp.add(shoe);
     return grp;
   };
-  const legL = mkLeg(-0.13);
-  const legR = mkLeg(0.13);
+  const legL = mkLeg(-0.125);
+  const legR = mkLeg(0.125);
   g.add(legL, legR);
 
-  const torso = new THREE.Mesh(gbox(0.5, 0.62, 0.28), cmat(jacket));
+  // Бёдра
+  const hips = new THREE.Mesh(gcap(0.19, 0.16), pantsMat);
+  hips.scale.set(1, 0.9, 0.72);
+  hips.position.y = 0.94;
+  hips.castShadow = true;
+  g.add(hips);
+
+  // Куртка
+  const torso = new THREE.Mesh(gcap(0.245, 0.34), jacketMat);
+  torso.scale.set(1, 1, 0.66);
   torso.position.y = 1.24;
   torso.castShadow = true;
+  torso.receiveShadow = true;
   g.add(torso);
 
-  const hem = new THREE.Mesh(gbox(0.52, 0.12, 0.3), cmat(jacket));
-  hem.position.y = 0.95;
-  g.add(hem);
-
   if (stripe) {
-    const st = new THREE.Mesh(gbox(0.53, 0.08, 0.3), cmat(stripe));
+    const st = new THREE.Mesh(gcap(0.255, 0.05), cmat(stripe));
+    st.scale.set(1, 1, 0.7);
     st.position.y = 1.3;
     g.add(st);
   }
 
   const mkArm = (x) => {
     const grp = new THREE.Group();
-    grp.position.set(x, 1.5, 0);
-    const arm = new THREE.Mesh(gbox(0.14, 0.6, 0.16), cmat(jacket));
+    grp.position.set(x, 1.52, 0);
+    const arm = new THREE.Mesh(gcap(0.072, 0.42), jacketMat);
     arm.position.y = -0.3;
     arm.castShadow = true;
     grp.add(arm);
-    const hand = new THREE.Mesh(gbox(0.13, 0.13, 0.15), cmat(skin));
-    hand.position.y = -0.66;
+    const hand = new THREE.Mesh(sphGeo, skinMat);
+    hand.scale.setScalar(0.075);
+    hand.position.y = -0.63;
     grp.add(hand);
     return grp;
   };
-  const armL = mkArm(-0.33);
-  const armR = mkArm(0.33);
+  const armL = mkArm(-0.31);
+  const armR = mkArm(0.31);
   g.add(armL, armR);
 
-  const head = new THREE.Mesh(gbox(0.29, 0.31, 0.29), cmat(skin));
-  head.position.y = 1.7;
+  // Шея и голова
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.12, 10), skinMat);
+  neck.position.y = 1.62;
+  g.add(neck);
+
+  const head = new THREE.Mesh(sphGeo, skinMat);
+  head.scale.set(0.165, 0.19, 0.175);
+  head.position.y = 1.77;
   head.castShadow = true;
   g.add(head);
 
-  const hairTop = new THREE.Mesh(gbox(0.31, 0.11, 0.31), cmat(hair));
-  hairTop.position.y = 1.86;
+  // Волосы: шапка сверху и сзади
+  const hairMat = cmat(hair);
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.178, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+  hairTop.scale.set(0.98, 1.02, 1.0);
+  hairTop.position.y = 1.78;
+  hairTop.rotation.x = -0.18;
+  hairTop.castShadow = true;
   g.add(hairTop);
-  const hairBack = new THREE.Mesh(gbox(0.31, 0.2, 0.08), cmat(hair));
-  hairBack.position.set(0, 1.76, -0.12);
+  const hairBack = new THREE.Mesh(sphGeo, hairMat);
+  hairBack.scale.set(0.15, 0.14, 0.1);
+  hairBack.position.set(0, 1.74, -0.1);
   g.add(hairBack);
 
+  // Глаза и брови
   const eyeMat = cmat('#1b1b1b');
-  for (const x of [-0.07, 0.07]) {
-    const eye = new THREE.Mesh(gbox(0.045, 0.05, 0.02), eyeMat);
-    eye.position.set(x, 1.72, 0.15);
+  for (const x of [-0.062, 0.062]) {
+    const eye = new THREE.Mesh(sphGeo, eyeMat);
+    eye.scale.set(0.022, 0.026, 0.016);
+    eye.position.set(x, 1.79, 0.158);
     g.add(eye);
+    const brow = new THREE.Mesh(gbox(0.05, 0.012, 0.015), hairMat);
+    brow.position.set(x, 1.835, 0.16);
+    g.add(brow);
   }
+  const nose = new THREE.Mesh(gbox(0.035, 0.05, 0.04), skinMat);
+  nose.position.set(0, 1.755, 0.172);
+  g.add(nose);
 
   g.userData = { legL, legR, armL, armR };
   return g;
