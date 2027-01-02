@@ -400,8 +400,22 @@ export class MissionManager {
     this.timer = 0;
   }
 
-  startStory() {
-    this.beginIntro(0, false);
+  startStory(skipIntro = false) {
+    if (!skipIntro) {
+      this.beginIntro(0, false);
+      return;
+    }
+    // Быстрый старт: игрок сразу управляет Алексом в первом задании.
+    this.index = 0;
+    this.m = MISSIONS[0];
+    this.phase = 'intro';
+    this.s = null;
+    this.timer = 0;
+    this.g.clearMarker();
+    this.g.ui.hideBanner();
+    this.g.ui.setHint(null);
+    this.g.player.health = 100;
+    this.beginPlay(0);
   }
 
   beginIntro(i, withFade = true) {
